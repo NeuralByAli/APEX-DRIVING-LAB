@@ -1,6 +1,6 @@
-# Apex Driving Lab
+# APEX-DRIVING-LAB
+Python driving simulator that uses neuroevolution to train neural networks to steer, accelerate, and brake. Includes a browser dashboard for comparing drivers on held-out tracks and replaying their laps.
 
-Apex trains a neural network to steer, accelerate and brake on a simulated road. The policy sees lane position, heading, speed, upcoming curvature and traffic proximity. The simulator runs entirely in Python. The browser displays trial results and animates replay coordinates returned by Python.
 
 ## Run locally
 
