@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Apex Driving Lab</title>
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<main>
+  <h1>Apex Driving Lab</h1>
+  <form id="experiment">
+    <label>Training seed<input name="seed" type="number" min="1" max="99999999" value="808" required></label>
+    <label>Generations<input name="generations" type="number" min="1" max="60" value="12" required></label>
+    <label>Drivers<input name="population" type="number" min="16" max="64" value="32" required></label>
+    <label>Traffic cars<input name="traffic" type="number" min="0" max="8" value="4" required></label>
+    <button type="submit">Train drivers</button>
+  </form>
+  <p id="status" role="status"></p>
+  <section id="results" hidden>
+    <h2>Held-out trials</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Track</th><th>Variant</th><th>Generation 1</th><th>Champion</th></tr></thead>
+      <tbody id="trials"></tbody>
+    </table></div>
+    <h2>Replay</h2>
+    <p id="replay-status" role="status">Select a result to replay that driver.</p>
+    <canvas id="track" width="1100" height="740" aria-label="Top-down replay of the selected driving trial"></canvas>
+  </section>
+</main>
+</body>
+</html>
