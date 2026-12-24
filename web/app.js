@@ -49,7 +49,10 @@ async function play(run, trial, driver) {
     const start = performance.now();
     function step(now) {
       if (id !== replayId) return;
-      const index = Math.min(Math.floor((now - start) / 50), replay.frames.length - 1);
+      // Python records every 3 ticks at 30 Hz, plus the exact terminal frame.
+      const elapsed = Math.max(0, now - start);
+      const last = replay.frames.length - 1;
+      const index = elapsed >= replay.seconds * 1000 ? last : Math.max(0, Math.min(Math.floor(elapsed / 100), last - 1));
       draw(replay, replay.frames[index]);
       if (index < replay.frames.length - 1) requestAnimationFrame(step);
     }
