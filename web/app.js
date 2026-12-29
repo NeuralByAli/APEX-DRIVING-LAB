@@ -6,6 +6,26 @@ const trials = document.querySelector('#trials');
 const canvas = document.querySelector('#track');
 const ctx = canvas.getContext('2d');
 let replayId = 0;
+let latestRun = null;
+const downloadButton = document.createElement('button');
+downloadButton.type = 'button';
+downloadButton.textContent = 'Download experiment JSON';
+downloadButton.disabled = true;
+results.querySelector('h2').after(downloadButton);
+
+downloadButton.addEventListener('click', () => {
+  if (!latestRun) return;
+  const run = latestRun;
+  const file = new Blob([JSON.stringify(run, null, 2) + '\n'], { type: 'application/json' });
+  const url = URL.createObjectURL(file);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `apex-seed-${run.seed}-g${run.history.length}-p${run.population}-t${run.traffic}.json`;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 0);
+});
 
 async function request(endpoint, data) {
   const response = await fetch('/api/' + endpoint, {
@@ -64,6 +84,8 @@ form.addEventListener('submit', async event => {
   const submit = form.querySelector('button');
   submit.disabled = true;
   results.hidden = true;
+  latestRun = null;
+  downloadButton.disabled = true;
   replayId++;
   status.textContent = 'Training in Python…';
   try {
@@ -86,6 +108,8 @@ form.addEventListener('submit', async event => {
     status.textContent = `Held-out laps completed: ${count('initial')}/6 initially, ${count('champion')}/6 after training.`;
     replayStatus.textContent = 'Select a result to replay that driver.';
     ctx.clearRect(0, 0, canvas.width, canvas.height);
+    latestRun = run;
+    downloadButton.disabled = false;
     results.hidden = false;
   } catch (error) {
     status.textContent = error.message;
