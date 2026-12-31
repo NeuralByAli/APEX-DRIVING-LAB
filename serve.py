@@ -17,7 +17,7 @@ class Dashboard(SimpleHTTPRequestHandler):
             size = int(self.headers.get("Content-Length", "0"))
             if not 0 < size <= 20_000:
                 raise ValueError("Invalid request size.")
-            data = json.loads(self.rfile.read(size))
+            data = request_json(self.rfile.read(size))
             if not isinstance(data, dict):
                 raise ValueError("Expected a JSON object.")
             traffic = integer(data, "traffic", 0, 8)
@@ -47,6 +47,34 @@ class Dashboard(SimpleHTTPRequestHandler):
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         self.wfile.write(body)
+
+
+def request_json(body):
+    """Reject ambiguous keys and excessively nested dashboard payloads."""
+    def unique_object(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError("Duplicate JSON key.")
+            result[key] = value
+        return result
+
+    try:
+        data = json.loads(body, object_pairs_hook=unique_object)
+    except RecursionError as exc:
+        raise ValueError("JSON nesting is too deep.") from exc
+
+    # Iterative traversal avoids recursing through untrusted JSON. Ordinary
+    # dashboard requests need only an object and, for replay, a weights list.
+    pending = [(data, 1)]
+    while pending:
+        value, depth = pending.pop()
+        if isinstance(value, (dict, list)):
+            if depth > 32:
+                raise ValueError("JSON nesting is too deep.")
+            children = value.values() if isinstance(value, dict) else value
+            pending.extend((child, depth + 1) for child in children)
+    return data
 
 
 def integer(data, name, low, high):
